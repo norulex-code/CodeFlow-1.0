@@ -1,15 +1,10 @@
 import React, { useState, useRef, useEffect } from 'react';
-import type { Html5Qrcode } from 'html5-qrcode';
+import { Html5Qrcode } from 'html5-qrcode';
+import protobuf from 'protobufjs';
 import { ArrowUpTrayIcon, PencilIcon, XMarkIcon, InformationCircleIcon, DocumentArrowUpIcon, CameraIcon } from './icons';
 import { generateHOTP, generateTOTP } from '../services/totpService';
 import { Account } from '../types';
 
-declare global {
-    interface Window {
-        Html5Qrcode: typeof Html5Qrcode;
-        protobuf: any; 
-    }
-}
 
 interface AddAccountModalProps {
     onClose: () => void;
@@ -90,10 +85,7 @@ const AddAccountModal: React.FC<AddAccountModalProps> = ({ onClose, onAddAccount
 
         setTimeout(async () => {
             try {
-                const QrClass = window.Html5Qrcode || Html5Qrcode;
-                if (!QrClass) {
-                    throw new Error("Biblioteca de QR code não encontrada.");
-                }
+                const QrClass = Html5Qrcode;
 
                 if (html5QrCodeRef.current) {
                     try {
@@ -190,7 +182,7 @@ const AddAccountModal: React.FC<AddAccountModalProps> = ({ onClose, onAddAccount
                     bytes[i] = decodedData.charCodeAt(i);
                 }
 
-                const root = window.protobuf.Root.fromJSON(protoDefinition);
+                const root = protobuf.Root.fromJSON(protoDefinition as any);
                 const MigrationPayload = root.lookupType('MigrationPayload');
                 const payload = MigrationPayload.decode(bytes);
                 const payloadObject = MigrationPayload.toObject(payload, {
@@ -278,15 +270,7 @@ const AddAccountModal: React.FC<AddAccountModalProps> = ({ onClose, onAddAccount
         
         resetScan();
 
-        const QrClass = window.Html5Qrcode || Html5Qrcode;
-        if (!QrClass) {
-            setError("Não foi possível carregar a biblioteca de leitura de QR code.");
-            return;
-        }
-        if (!window.protobuf) {
-            setError("Não foi possível carregar a biblioteca de importação.");
-            return;
-        }
+        const QrClass = Html5Qrcode;
 
         const html5QrCode = new QrClass(qrReaderId, { verbose: false });
         html5QrCode.scanFile(file, false)

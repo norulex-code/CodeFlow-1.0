@@ -1,3 +1,5 @@
+@import "tailwindcss";
+
 /* High Contrast Light Theme & Global Styles */
 
 html[data-theme="light"],
@@ -136,3 +138,27 @@ html[data-theme="light"] .bg-gray-700 > div,
 body.light-mode .bg-gray-700 > div {
   background-color: #334155 !important;
 }
+
+/* Animações e viewport da câmera (antes inline no index.html) */
+@keyframes code-fade-in {
+  0% { opacity: 0; transform: translateY(4px); filter: brightness(1.5); }
+  100% { opacity: 1; transform: translateY(0); filter: brightness(1); }
+}
+@keyframes pulse-critical {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(1.02); opacity: 0.8; }
+}
+.animate-code-refresh { animation: code-fade-in 0.5s cubic-bezier(0.22, 1, 0.36, 1); }
+.animate-pulse-critical { animation: pulse-critical 1s ease-in-out infinite; }
+#qr-camera-viewport video {
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: cover !important;
+  border-radius: 0.5rem;
+}
+#qr-camera-viewport {
+  border: none !important;
+  border-radius: 0.5rem;
+  overflow: hidden;
+}
+#qr-camera-viewport img { display: none !important; }

@@ -1,0 +1,14 @@
+# Cloudflare Pages — Fase 0 (blindagem)
+# CSP restritiva: o app não carrega nada de CDN; tudo é da própria origem.
+# 'unsafe-inline' só em style-src (estilos inline do React/Tailwind);
+# script-src fica fechado em 'self', sem inline e sem eval.
+# connect-src 'self': hoje o app não chama API externa; quando a Fase 1
+# (Pages Functions na mesma origem) entrar, continua válido.
+# media-src blob: e img-src blob:/data: são para a câmera/QR code.
+/*
+  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self'; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'
+  X-Frame-Options: DENY
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: no-referrer
+  Permissions-Policy: camera=(self), microphone=(), geolocation=()
+  Cache-Control: no-store

@@ -163,7 +163,13 @@ const App: React.FC = () => {
             const userData = await storage.getUserData(currentUser);
             if (!encryptedData) throw new Error("Nenhuma conta encontrada para exportar.");
             
-            await decrypt(encryptedData, masterKey);
+            // Valida a senha digitada de verdade: deriva a chave dela (com o salt
+            // da conta) e tenta descriptografar. Antes, a exportação ignorava a
+            // senha digitada e descriptografava com a chave já em memória, ou
+            // seja, qualquer senha exportava o backup.
+            const saltBytes = new Uint8Array(userData.salt.match(/.{1,2}/g)!.map(byte => parseInt(byte, 16)));
+            const exportKey = await deriveKey(password, saltBytes);
+            await decrypt(encryptedData, exportKey);
 
             const backupData = {
                 email: currentUser,
@@ -209,7 +215,7 @@ const App: React.FC = () => {
             console.log('Senha validada. Restaurando no storage...');
             await storage.restoreUserAPI(backupData.email, backupData.salt, backupData.encryptedAccounts);
             
-            setNotification("Restauração concluída com sucesso! Agora você pode fazer login com sua senha.");
+            setError("Restauração concluída com sucesso! Agora você pode fazer login com sua senha.");
             console.log('Restauração concluída para:', backupData.email);
         } catch (err: any) {
             console.error('Erro na restauração:', err);
